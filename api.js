@@ -1,5 +1,5 @@
 import http from 'node:http';
-import { escape } from 'node:querystring';
+import { URL } from 'node:url';
 
 const porta = 3000;
 
@@ -11,10 +11,15 @@ const tarefas = [
 const server = http.createServer((req, res) => {
     res.setheader('content-type', 'application/jon; charset=utf-8')
 
+    const urlObj = new URL(req.url, `http://${req.headers.host}`);
+
     if(req.method == 'GET' && req.url == '/tarefas'){
         res.statusCode = 200
         res.end(JSON.stringify(tarefas))
-    } else if(req.method == 'POST' && req.url == '/tarefa'){
+    }else if (req.method == 'GET' && urlObj.pathname == '/tarefas/busca') {
+        const titulo = urlObj.searchParams.get('titulo');
+    }
+     else if(req.method == 'POST' && req.url == '/tarefa'){
         let body = ''
 
         req.on('dados', (chunk) => {
